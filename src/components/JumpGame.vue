@@ -33,6 +33,8 @@ import scoreSoundFile from '../assets/points.mp3'
 import musicFile from '../assets/background.mp3'
 
 import { mapGetters, mapActions } from 'vuex'
+// IMPORT THE HIGHSCORE SERVICE
+import gameService from '../services/gameService'
 
 export default {
 
@@ -153,7 +155,8 @@ export default {
       this.animationId = requestAnimationFrame(this.gameLoop)
     },
 
-    checkCollision() {
+    // ASYNC METHOD TO CAPTURE COLLISION AND POST DATA TO BACKEND
+    async checkCollision() {
 
       if (
         this.obstaclePosition < 100 &&
@@ -164,6 +167,16 @@ export default {
         this.gameOver = true
 
         cancelAnimationFrame(this.animationId)
+
+        // Delay prompt slightly so player sees the "GAME OVER" screen first
+        setTimeout(async () => {
+          const playerName = prompt('Game Over! Enter your name for the leaderboard:')
+          
+          if (playerName) {
+            // Send player's name and current score via Axios service
+            await gameService.submitHighScore(playerName, this.currentScore)
+          }
+        }, 300)
       }
     },
 
